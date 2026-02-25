@@ -1,0 +1,93 @@
+// Esquema Prisma para el portal inmobiliario base
+// Soporta usuarios, regiones, ciudades, tipos de proyecto, tipos de inmueble,
+// proyectos y leads.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Region {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+
+  cities City[]
+}
+
+model City {
+  id       Int    @id @default(autoincrement())
+  nombre   String
+  regionId Int
+
+  region   Region   @relation(fields: [regionId], references: [id])
+  projects Project[]
+
+  @@unique([regionId, nombre])
+}
+
+model ProjectType {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+
+  projects Project[]
+}
+
+model PropertyType {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+
+  projects Project[]
+}
+
+model Project {
+  id              Int           @id @default(autoincrement())
+  cityId          Int
+  projectTypeId   Int
+  propertyTypeId  Int
+  nombre          String
+  descripcion     String?
+  precio_desde    Int
+  area_desde      Int
+  habitaciones    Int
+  banos           Int
+  imagen_url      String
+  slug            String        @unique
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  city           City          @relation(fields: [cityId], references: [id])
+  projectType    ProjectType   @relation(fields: [projectTypeId], references: [id])
+  propertyType   PropertyType  @relation(fields: [propertyTypeId], references: [id])
+  leads          Lead[]
+
+  @@index([cityId])
+  @@index([projectTypeId])
+  @@index([propertyTypeId])
+}
+
+model Lead {
+  id             Int      @id @default(autoincrement())
+  projectId      Int
+  nombre_cliente String
+  telefono       String
+  email          String
+  origen         String
+  createdAt      DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@index([projectId])
+}
+

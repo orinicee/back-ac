@@ -1,0 +1,23 @@
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local
+    container_name: dynamodb-local
+    ports:
+      - "8001:8000" # 8001 en el host para no chocar con la API (uvicorn en 8000)
+    command: "-jar DynamoDBLocal.jar -sharedDb"
+
+  postgres:
+    image: postgres:16
+    container_name: inmobiliaria-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inmobiliaria_user
+      POSTGRES_PASSWORD: inmobiliaria_password
+      POSTGRES_DB: inmobiliaria
+    ports:
+      - "5432:5432"
+    volumes:
+      - inmobiliaria_pg_data:/var/lib/postgresql/data
+
+volumes:
+  inmobiliaria_pg_data:
